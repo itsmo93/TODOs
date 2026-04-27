@@ -1,5 +1,6 @@
 services:
   backend:
+    image: todos-monorepo/backend:dev
     build:
       context: ./packages/backend
       target: dev
@@ -10,9 +11,10 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
     volumes:
       - ./packages/backend:/src
-    command: dotnet watch run --project /src/TodosApi.csproj
+    command: dotnet watch run --no-launch-profile
 
   frontend:
+    image: todos-monorepo/frontend:dev
     build:
       context: ./packages/frontend
       target: dev

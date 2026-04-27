@@ -1,5 +1,6 @@
 services:
   backend:
+    image: todos-monorepo/backend
     build:
       context: ./packages/backend
       target: runtime
@@ -10,6 +11,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
 
   frontend:
+    image: todos-monorepo/frontend
     build:
       context: ./packages/frontend
       target: runtime

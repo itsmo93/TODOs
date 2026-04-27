@@ -2,12 +2,13 @@
   "name": "todos-monorepo",
   "private": true,
   "scripts": {
-    "dev": "docker compose -f docker-compose.dev.yml up --build",
+    "dev:build": "docker compose -f docker-compose.dev.yml build",
+    "dev:start": "docker compose -f docker-compose.dev.yml up --build",
     "dev:stop": "docker compose -f docker-compose.dev.yml down",
-    "build": "docker compose build",
-    "start": "docker compose up --build",
-    "stop": "docker compose down",
-    "test:integ": "docker build -f packages/integ-tests/Dockerfile -t todos-integ-tests . && docker run --rm todos-integ-tests",
-    "clean": "docker compose down --rmi local --volumes"
+    "prod:build": "docker compose build",
+    "prod:start": "docker compose up --build",
+    "prod:stop": "docker compose down",
+    "test:integ": "docker build -f packages/integ-tests/Dockerfile -t todos-monorepo/integ-tests . && docker run --rm todos-monorepo/integ-tests",
+    "clean": "docker compose down --rmi local --volumes && docker compose -f docker-compose.dev.yml down --rmi local --volumes && docker rmi todos-monorepo/integ-tests 2>/dev/null; rm -rf packages/frontend/node_modules packages/frontend/dist packages/backend/bin packages/backend/obj packages/integ-tests/bin packages/integ-tests/obj"
   }
 }
