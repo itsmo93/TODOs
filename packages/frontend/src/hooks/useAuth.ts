@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { login as loginApi, register as registerApi } from '../api/auth';
-import { useAuthContext } from '../context/AuthContext';
+import { useAuthContext } from '../context/useAuthContext';
 import type { LoginRequest, RegisterRequest } from '../types';
 
 export function useLogin() {
