@@ -9,6 +9,9 @@ services:
     environment:
       - ASPNETCORE_URLS=http://+:5079
       - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Data Source=/app/data/todos.db
+    volumes:
+      - backend-data:/app/data
 
   frontend:
     image: todos-monorepo/frontend
@@ -19,3 +22,6 @@ services:
       - "8080:80"
     depends_on:
       - backend
+
+volumes:
+  backend-data:

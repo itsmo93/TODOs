@@ -9,8 +9,10 @@ services:
     environment:
       - ASPNETCORE_URLS=http://+:5079
       - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Data Source=/src/data/todos.db
     volumes:
       - ./packages/backend:/src
+      - backend-data:/src/data
     command: dotnet watch run --no-launch-profile
 
   frontend:
@@ -26,3 +28,6 @@ services:
       - ./packages/frontend/src:/app/src
     depends_on:
       - backend
+
+volumes:
+  backend-data:
