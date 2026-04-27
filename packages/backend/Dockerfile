@@ -1,6 +1,6 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS dev
 WORKDIR /src
-COPY TodosApi.csproj .
+COPY TodosApi.csproj Directory.Build.props ./
 RUN dotnet restore
 COPY . .
 ENV ASPNETCORE_URLS=http://+:5079

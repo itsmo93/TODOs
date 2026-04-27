@@ -9,11 +9,11 @@ services:
     environment:
       - ASPNETCORE_URLS=http://+:5079
       - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=Data Source=/src/data/todos.db
+      - ConnectionStrings__DefaultConnection=Data Source=/src/db-data/todos.db
     volumes:
       - ./packages/backend:/src
-      - backend-data:/src/data
-    command: dotnet watch run --no-launch-profile
+      - backend-data:/src/db-data
+    command: sh -c "dotnet restore && dotnet watch run --no-launch-profile"
 
   frontend:
     image: todos-monorepo/frontend:dev
