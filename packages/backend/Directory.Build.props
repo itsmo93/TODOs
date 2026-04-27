@@ -6,10 +6,26 @@
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
 
     <!-- Treat analyzer warnings as warnings (not errors) by default -->
     <CodeAnalysisTreatWarningsAsErrors>false</CodeAnalysisTreatWarningsAsErrors>
+
+    <!-- Suppress noisy rules:
+         CS1591  - Missing XML doc comments
+         SA1101  - Prefix local calls with this
+         SA1309  - Field should not begin with underscore (conflicts with _camelCase convention)
+         SA1413  - Use trailing comma in multi-line initializers
+         SA1502  - Element should not be on a single line
+         SA1503  - Braces should not be omitted
+         SA1516  - Elements should be separated by blank line
+         SA1128  - Put constructor initializers on their own line
+         SA1518  - File must end with single newline
+         SA1111  - Closing parenthesis should be on line of last parameter
+         SA1009  - Closing parenthesis should not be preceded by a space
+         SA1202  - Public members should come before private members
+         SA1204  - Static members should appear before non-static members
+         RCS1194 - Implement exception constructors -->
+    <NoWarn>$(NoWarn);CS1591;SA1101;SA1309;SA1413;SA1502;SA1503;SA1516;SA1128;SA1518;SA1111;SA1009;SA1202;SA1204;RCS1194</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

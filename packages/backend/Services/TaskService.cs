@@ -114,10 +114,12 @@ public class TaskService : ITaskService
         // Search (case-insensitive contains on title/description)
         if (!string.IsNullOrEmpty(request.Search))
         {
-            var search = request.Search;
+#pragma warning disable CA1304, CA1311, CA1862 // EF Core requires ToLower() for SQL translation
+            var search = request.Search.ToLowerInvariant();
             query = query.Where(t =>
-                t.Title.Contains(search, StringComparison.OrdinalIgnoreCase) ||
-                (t.Description != null && t.Description.Contains(search, StringComparison.OrdinalIgnoreCase)));
+                t.Title.ToLower().Contains(search) ||
+                (t.Description != null && t.Description.ToLower().Contains(search)));
+#pragma warning restore CA1304, CA1311, CA1862
         }
 
         // Get total count after filtering but before pagination
