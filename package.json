@@ -1,18 +1,13 @@
 {
   "name": "todos-monorepo",
   "private": true,
-  "workspaces": [
-    "packages/frontend"
-  ],
   "scripts": {
-    "dev": "npm run dev:backend & npm run dev:frontend",
-    "dev:frontend": "npm run dev -w packages/frontend",
-    "dev:backend": "dotnet run --project packages/backend/TodosApi.csproj",
-    "build:frontend": "npm run build -w packages/frontend",
-    "build:backend": "dotnet build packages/backend/TodosApi.csproj",
-    "lint": "npm run lint -w packages/frontend",
-    "test:integ": "dotnet test packages/integ-tests/TodosApi.Tests.csproj",
-    "docker:up": "docker compose up --build",
-    "docker:down": "docker compose down"
+    "dev": "docker compose -f docker-compose.dev.yml up --build",
+    "dev:stop": "docker compose -f docker-compose.dev.yml down",
+    "build": "docker compose build",
+    "start": "docker compose up --build",
+    "stop": "docker compose down",
+    "test:integ": "docker build -f packages/integ-tests/Dockerfile -t todos-integ-tests . && docker run --rm todos-integ-tests",
+    "clean": "docker compose down --rmi local --volumes"
   }
 }

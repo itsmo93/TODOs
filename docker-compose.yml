@@ -1,6 +1,8 @@
 services:
   backend:
-    build: ./packages/backend
+    build:
+      context: ./packages/backend
+      target: runtime
     ports:
       - "5079:5079"
     environment:
@@ -8,7 +10,9 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
 
   frontend:
-    build: ./packages/frontend
+    build:
+      context: ./packages/frontend
+      target: runtime
     ports:
       - "8080:80"
     depends_on:

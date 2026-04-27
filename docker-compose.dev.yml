@@ -1,0 +1,26 @@
+services:
+  backend:
+    build:
+      context: ./packages/backend
+      target: dev
+    ports:
+      - "5079:5079"
+    environment:
+      - ASPNETCORE_URLS=http://+:5079
+      - ASPNETCORE_ENVIRONMENT=Development
+    volumes:
+      - ./packages/backend:/src
+    command: dotnet watch run --project /src/TodosApi.csproj
+
+  frontend:
+    build:
+      context: ./packages/frontend
+      target: dev
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://backend:5079
+    volumes:
+      - ./packages/frontend/src:/app/src
+    depends_on:
+      - backend

@@ -25,65 +25,67 @@ docs/          Project documentation
 
 ## Prerequisites
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- [Node.js 18+](https://nodejs.org/) (includes npm)
-- [Docker](https://www.docker.com/) (optional, for containerized setup)
+- [Node.js 18+](https://nodejs.org/) (npm only — used as task runner)
+- [Docker](https://www.docker.com/) (all builds and runtime)
+
+No other local dependencies needed. No .NET SDK, no global toolchains.
 
 ## Getting Started
 
-### Option A: Local Development
-
-From the repo root:
-
-```bash
-npm install
-```
-
-Run both frontend and backend:
+### Development (with hot reload)
 
 ```bash
 npm run dev
 ```
 
-Or run them individually:
+- Frontend (Vite dev server): http://localhost:5173
+- Backend API: http://localhost:5079
+- Swagger UI: http://localhost:5079/swagger
+
+Stop with:
 
 ```bash
-npm run dev:backend    # .NET API at http://localhost:5079
-npm run dev:frontend   # Vite dev server at http://localhost:5173
+npm run dev:stop
 ```
 
-- Swagger UI: http://localhost:5079/swagger (development mode)
-- Database migrations are applied automatically on startup
-- Vite dev server proxies `/api` requests to the backend
-
-### Option B: Docker
+### Production build
 
 ```bash
-npm run docker:up
+npm run start
 ```
 
-- Backend: http://localhost:5079
-- Frontend: http://localhost:8080
+- Frontend (nginx): http://localhost:8080
+- Backend API: http://localhost:5079
 
-To stop:
+Stop with:
 
 ```bash
-npm run docker:down
+npm run stop
+```
+
+### Run integration tests
+
+```bash
+npm run test:integ
+```
+
+### Clean up (remove images + volumes)
+
+```bash
+npm run clean
 ```
 
 ## Available Scripts
 
-| Script             | Description                              |
-|--------------------|------------------------------------------|
-| `npm run dev`      | Start backend + frontend concurrently    |
-| `npm run dev:frontend`  | Start frontend only                 |
-| `npm run dev:backend`   | Start backend only                  |
-| `npm run build:frontend`| Build frontend for production       |
-| `npm run build:backend` | Build backend                       |
-| `npm run lint`          | Lint frontend code                  |
-| `npm run test:integ`    | Run integration tests               |
-| `npm run docker:up`     | Start all services via Docker       |
-| `npm run docker:down`   | Stop Docker services                |
+| Script             | Description                                    |
+|--------------------|------------------------------------------------|
+| `npm run dev`      | Start dev environment with hot reload (Docker) |
+| `npm run dev:stop` | Stop dev environment                           |
+| `npm run build`    | Build production Docker images                 |
+| `npm run start`    | Start production containers                    |
+| `npm run stop`     | Stop production containers                     |
+| `npm run test:integ` | Run integration tests in Docker              |
+| `npm run clean`    | Remove all containers, images, and volumes     |
 
 ## API Endpoints
 
