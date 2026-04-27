@@ -13,44 +13,77 @@ A full-stack to-do task management application with user authentication, task CR
 | HTTP     | Axios                                            |
 | Docs     | Swagger / OpenAPI                                |
 
+## Project Structure
+
+```
+packages/
+  frontend/    React + Vite app
+  backend/     .NET 8 Web API
+  integ-tests/ Integration tests (.NET, xUnit)
+docs/          Project documentation
+```
+
 ## Prerequisites
 
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
 - [Node.js 18+](https://nodejs.org/) (includes npm)
+- [Docker](https://www.docker.com/) (optional, for containerized setup)
 
 ## Getting Started
 
-### 1. Backend
+### Option A: Local Development
+
+From the repo root:
 
 ```bash
-cd backend/TodosApi
-dotnet restore
-dotnet run
+npm install
 ```
 
-- The API starts at **http://localhost:5062**
-- Swagger UI is available at **http://localhost:5062/swagger** (development mode)
-- Database migrations are applied automatically on startup — no manual migration step needed
-- SQLite database file (`todos.db`) is created in the project directory
-
-### 2. Frontend
-
-Open a second terminal:
+Run both frontend and backend:
 
 ```bash
-cd frontend
-npm install
 npm run dev
 ```
 
-- The app starts at **http://localhost:5173**
-- Vite dev server proxies all `/api` requests to the backend at `http://localhost:5062`
+Or run them individually:
 
-### 3. Use the App
+```bash
+npm run dev:backend    # .NET API at http://localhost:5079
+npm run dev:frontend   # Vite dev server at http://localhost:5173
+```
 
-1. Open http://localhost:5173 in your browser
-2. Register a new account with an email and password (min 8 characters)
-3. Start creating, editing, filtering, and managing your tasks
+- Swagger UI: http://localhost:5079/swagger (development mode)
+- Database migrations are applied automatically on startup
+- Vite dev server proxies `/api` requests to the backend
+
+### Option B: Docker
+
+```bash
+npm run docker:up
+```
+
+- Backend: http://localhost:5079
+- Frontend: http://localhost:8080
+
+To stop:
+
+```bash
+npm run docker:down
+```
+
+## Available Scripts
+
+| Script             | Description                              |
+|--------------------|------------------------------------------|
+| `npm run dev`      | Start backend + frontend concurrently    |
+| `npm run dev:frontend`  | Start frontend only                 |
+| `npm run dev:backend`   | Start backend only                  |
+| `npm run build:frontend`| Build frontend for production       |
+| `npm run build:backend` | Build backend                       |
+| `npm run lint`          | Lint frontend code                  |
+| `npm run test:integ`    | Run integration tests               |
+| `npm run docker:up`     | Start all services via Docker       |
+| `npm run docker:down`   | Stop Docker services                |
 
 ## API Endpoints
 
@@ -76,33 +109,11 @@ npm run dev
 | Parameter       | Type   | Default     | Description                                  |
 |-----------------|--------|-------------|----------------------------------------------|
 | `page`          | int    | 1           | Page number (min 1)                          |
-| `pageSize`      | int    | 10          | Items per page (1–100)                       |
+| `pageSize`      | int    | 10          | Items per page (1-100)                       |
 | `status`        | string | —           | Filter: Pending, In Progress, Completed      |
 | `sortBy`        | string | createdAt   | Sort field: createdAt, dueDate, status       |
 | `sortDirection` | string | desc        | Sort direction: asc, desc                    |
-| `search`        | string | —           | Search title and description (case-insensitive) |
+| `search`        | string | —           | Search title and description                 |
 | `tag`           | string | —           | Filter by tag                                |
-| `dueDateFrom`   | date   | —           | Filter: due date on or after (YYYY-MM-DD)    |
-| `dueDateTo`     | date   | —           | Filter: due date on or before (YYYY-MM-DD)   |
-
-## Assumptions and Trade-offs
-
-- **SQLite** is used for simplicity — no external database server to install or configure. The DB file is created automatically on first run.
-- **JWT stored in localStorage** — sufficient for this scope. In a production app, HttpOnly cookies would be preferred to mitigate XSS risks.
-- **Tags stored as a JSON string** in SQLite since it lacks native array types. Tag filtering uses string matching, which works well at this scale.
-- **Inline styles** are used in the frontend for simplicity — no CSS framework dependency.
-- **Auto-migration on startup** in development mode for convenience. In production, migrations would be applied as a separate deployment step.
-- **JWT key in appsettings.json** is a development-only placeholder. In production, override it via environment variables or user secrets (`dotnet user-secrets`).
-- **Ownership enforcement via 404** — when a user tries to access another user's task, the API returns 404 (not 403) to avoid leaking the existence of resources.
-
-## Future Improvements
-
-- Add refresh tokens for seamless session renewal
-- Use HttpOnly cookies for JWT storage
-- Add a CSS framework or design system (e.g., Tailwind, Radix)
-- Add real-time updates with SignalR
-- Add task categories and priority levels
-- Add unit and integration test suites
-- Add rate limiting and request throttling
-- Deploy with Docker Compose for one-command startup
-- **No refresh tokens** — the JWT expires after 60 minutes and the user must log in again.
+| `dueDateFrom`   | date   | —           | Due date on or after (YYYY-MM-DD)            |
+| `dueDateTo`     | date   | —           | Due date on or before (YYYY-MM-DD)           |

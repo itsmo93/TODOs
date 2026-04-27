@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../TodosApi/TodosApi.csproj" />
+    <ProjectReference Include="../backend/TodosApi.csproj" />
   </ItemGroup>
 
 </Project>

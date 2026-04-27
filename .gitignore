@@ -1,54 +1,48 @@
-# =========================
-# OS
-# =========================
-.DS_Store
-Thumbs.db
+# Dependencies
+node_modules/
 
-# =========================
-# IDEs / Editors
-# =========================
-.idea/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-*.user
+# Build output
+dist/
+dist-ssr/
 
-# =========================
-# .NET / C#
-# =========================
-backend/**/bin/
-backend/**/obj/
-backend/**/*.db
-backend/**/*.db-shm
-backend/**/*.db-wal
+# .NET build artifacts
+bin/
+obj/
 
-# =========================
-# Node / Frontend
-# =========================
-frontend/node_modules/
-frontend/dist/
-frontend/dist-ssr/
-*.local
+# SQLite databases
+*.db
+*.db-shm
+*.db-wal
 
 # Logs
 logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
-yarn-error.log*
 pnpm-debug.log*
 
-# =========================
-# Environment / Secrets
-# =========================
+# Environment / local overrides
+*.local
 .env
 .env.*
-!.env.example
 
-# =========================
-# Misc
-# =========================
-.vscode
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor directories
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 .kiro
+.vscode
+docs/
+
+# Vite
+.vite/
+
+# TypeScript
+*.tsbuildinfo
