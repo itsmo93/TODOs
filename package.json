@@ -9,6 +9,7 @@
     "prod:start": "docker compose up --build",
     "prod:stop": "docker compose down",
     "test:integ": "docker build -f packages/integ-tests/Dockerfile -t todos-monorepo/integ-tests . && docker run --rm todos-monorepo/integ-tests",
+    "lint:backend": "docker build -f packages/backend/Dockerfile --target dev -t todos-monorepo/backend:lint packages/backend && docker run --rm todos-monorepo/backend:lint dotnet build --no-restore -warnaserror",
     "clean": "docker compose down --rmi local --volumes && docker compose -f docker-compose.dev.yml down --rmi local --volumes && docker rmi todos-monorepo/integ-tests 2>/dev/null; rm -rf packages/frontend/node_modules packages/frontend/dist packages/backend/bin packages/backend/obj packages/integ-tests/bin packages/integ-tests/obj"
   }
 }

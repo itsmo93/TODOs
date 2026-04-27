@@ -70,11 +70,11 @@ public class AuthService : IAuthService
 
         var claims = new[]
         {
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)),
             new Claim(ClaimTypes.Email, user.Email)
         };
 
-        var expiryMinutes = int.Parse(jwtSettings["ExpiryInMinutes"] ?? "60");
+        var expiryMinutes = int.Parse(jwtSettings["ExpiryInMinutes"] ?? "60", System.Globalization.CultureInfo.InvariantCulture);
 
         var token = new JwtSecurityToken(
             issuer: jwtSettings["Issuer"],

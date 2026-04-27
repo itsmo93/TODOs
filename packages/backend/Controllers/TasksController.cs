@@ -36,7 +36,7 @@ public class TasksController : ControllerBase
 
     private int GetUserId()
     {
-        return int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
+        return int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value!, System.Globalization.CultureInfo.InvariantCulture);
     }
 
     [HttpGet]

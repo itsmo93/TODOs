@@ -114,18 +114,18 @@ public class TaskService : ITaskService
         // Search (case-insensitive contains on title/description)
         if (!string.IsNullOrEmpty(request.Search))
         {
-            var search = request.Search.ToLower();
+            var search = request.Search;
             query = query.Where(t =>
-                t.Title.ToLower().Contains(search) ||
-                (t.Description != null && t.Description.ToLower().Contains(search)));
+                t.Title.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                (t.Description != null && t.Description.Contains(search, StringComparison.OrdinalIgnoreCase)));
         }
 
         // Get total count after filtering but before pagination
         var totalCount = await query.CountAsync();
 
         // Sorting
-        var sortBy = request.SortBy?.ToLower() ?? "createdat";
-        var sortDesc = string.Equals(request.SortDirection, "asc", StringComparison.OrdinalIgnoreCase) ? false : true;
+        var sortBy = request.SortBy?.ToLowerInvariant() ?? "createdat";
+        var sortDesc = !string.Equals(request.SortDirection, "asc", StringComparison.OrdinalIgnoreCase);
 
         IOrderedQueryable<TodoTask> orderedQuery = (sortBy, sortDesc) switch
         {
@@ -164,7 +164,7 @@ public class TaskService : ITaskService
             Title = task.Title,
             Description = task.Description,
             Status = task.Status,
-            DueDate = task.DueDate?.ToString("yyyy-MM-dd"),
+            DueDate = task.DueDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
             Tags = task.Tags != null
                 ? JsonSerializer.Deserialize<List<string>>(task.Tags) ?? new List<string>()
                 : new List<string>(),
