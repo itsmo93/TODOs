@@ -42,6 +42,18 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>
         });
     }
 
+    /// <summary>
+    /// Deletes all rows from application tables, leaving schema and migrations intact.
+    /// Call this in test setup to get a clean slate for each test.
+    /// </summary>
+    public void ResetDatabase()
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.TodoTasks.ExecuteDelete();
+        db.Users.ExecuteDelete();
+    }
+
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
