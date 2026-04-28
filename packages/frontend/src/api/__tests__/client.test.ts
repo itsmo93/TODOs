@@ -1,20 +1,16 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import axios from 'axios';
-import type { AxiosInstance, InternalAxiosRequestConfig, AxiosResponse, AxiosError } from 'axios';
+import type { InternalAxiosRequestConfig } from 'axios';
 
 // We test the interceptor logic by recreating the patterns from client.ts
 // since the module has side effects (creates singleton instances)
 
 describe('API Client interceptors', () => {
-  let mockClient: AxiosInstance;
   let requestInterceptor: (config: InternalAxiosRequestConfig) => InternalAxiosRequestConfig;
   let responseErrorInterceptor: (error: unknown) => Promise<never>;
 
   beforeEach(() => {
     localStorage.clear();
-
-    // Capture interceptors when they're registered
-    mockClient = axios.create({ baseURL: '/api' });
 
     // Set up request interceptor (mirrors client.ts logic)
     requestInterceptor = (config: InternalAxiosRequestConfig) => {
