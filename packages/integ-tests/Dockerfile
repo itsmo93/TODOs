@@ -1,12 +1,15 @@
-FROM mcr.microsoft.com/dotnet/sdk:8.0
-WORKDIR /src
+FROM node:22-alpine
+WORKDIR /app
 
-# Copy both projects (build context is repo root)
-COPY packages/backend/TodosApi.csproj packages/backend/
-COPY packages/integ-tests/TodosApi.Tests.csproj packages/integ-tests/
-RUN dotnet restore packages/integ-tests/TodosApi.Tests.csproj
+# Copy SDK built output
+COPY --from=sdk /sdk/dist/ /sdk/dist/
+COPY --from=sdk /sdk/package.json /sdk/package.json
+COPY --from=sdk /sdk/node_modules/ /sdk/node_modules/
 
-COPY packages/backend/ packages/backend/
-COPY packages/integ-tests/ packages/integ-tests/
+COPY package.json package-lock.json ./
+RUN sed -i 's|file:../sdk|file:/sdk|' package.json
+RUN npm ci
+COPY tsconfig.json vitest.config.ts ./
+COPY src/ src/
 
-ENTRYPOINT ["dotnet", "test", "packages/integ-tests/TodosApi.Tests.csproj", "--verbosity", "normal"]
+ENTRYPOINT ["npx", "vitest", "--run"]
