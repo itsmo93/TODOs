@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodosApi", "TodosApi\TodosApi.csproj", "{CBA2BA50-41E4-4761-B4EC-6617165530DF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodosApi.Tests", "TodosApi.Tests\TodosApi.Tests.csproj", "{C73EBAAC-49EB-4E64-B52A-8800839BFDE7}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CBA2BA50-41E4-4761-B4EC-6617165530DF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CBA2BA50-41E4-4761-B4EC-6617165530DF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CBA2BA50-41E4-4761-B4EC-6617165530DF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CBA2BA50-41E4-4761-B4EC-6617165530DF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C73EBAAC-49EB-4E64-B52A-8800839BFDE7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C73EBAAC-49EB-4E64-B52A-8800839BFDE7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C73EBAAC-49EB-4E64-B52A-8800839BFDE7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C73EBAAC-49EB-4E64-B52A-8800839BFDE7}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

@@ -13,8 +13,8 @@ services:
       - Jwt__Key=SuperSecretKeyForDevelopmentThatIsLongEnoughForHS256Algorithm!
     volumes:
       - ./packages/backend:/src
-      - backend-data:/src/db-data
-    command: sh -c "dotnet restore && dotnet watch run --no-launch-profile"
+      - backend-data:/src/TodosApi/db-data
+    command: sh -c "cd TodosApi && dotnet restore && dotnet watch run --no-launch-profile"
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:5079/swagger/v1/swagger.json"]
       interval: 2s
