@@ -4,7 +4,13 @@ import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '../../../context/AuthContext';
 import LoginForm from '../LoginForm';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('../../../api/client', () => ({
+  tasksApi: { list: vi.fn(), get: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
+  authApi: { login: vi.fn(), register: vi.fn() },
+  default: { interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } } },
+}));
 
 function renderLoginForm() {
   const queryClient = new QueryClient({
