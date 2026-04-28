@@ -9,12 +9,12 @@ services:
     environment:
       - ASPNETCORE_URLS=http://+:5079
       - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=Data Source=/src/db-data/todos.db
+      - ConnectionStrings__DefaultConnection=Data Source=/src/TodosApi/db-data/todos.db
       - Jwt__Key=SuperSecretKeyForDevelopmentThatIsLongEnoughForHS256Algorithm!
     volumes:
       - ./packages/backend:/src
       - backend-data:/src/TodosApi/db-data
-    command: sh -c "cd TodosApi && dotnet restore && dotnet watch run --no-launch-profile"
+    command: sh -c "cd /src/TodosApi && dotnet restore && dotnet watch run --no-launch-profile"
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:5079/swagger/v1/swagger.json"]
       interval: 2s

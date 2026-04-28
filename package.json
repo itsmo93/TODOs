@@ -9,6 +9,6 @@
     "prod:start": "docker compose up",
     "prod:stop": "docker compose down",
     "test:integ": "docker compose -f docker-compose.dev.yml --profile test up --abort-on-container-exit --exit-code-from integ-tests && docker compose -f docker-compose.dev.yml --profile test down -v",
-    "clean": "docker compose down --rmi local --volumes; docker compose -f docker-compose.dev.yml --profile test down --rmi local --volumes; docker rmi todos-monorepo/sdk todos-monorepo/sdk:dev 2>/dev/null; rm -rf packages/frontend/node_modules packages/frontend/dist packages/sdk/node_modules packages/sdk/dist packages/integ-tests/node_modules packages/backend/TodosApi/bin packages/backend/TodosApi/obj packages/backend/TodosApi.Tests/bin packages/backend/TodosApi.Tests/obj"
+    "clean": "docker compose down --rmi local --volumes; docker compose -f docker-compose.dev.yml --profile test down --rmi local --volumes; docker rmi todos-monorepo/sdk todos-monorepo/sdk:dev 2>/dev/null; rm -rf packages/frontend/node_modules packages/frontend/dist packages/sdk/node_modules packages/sdk/dist packages/sdk/src/generated packages/integ-tests/node_modules packages/backend/TodosApi/bin packages/backend/TodosApi/obj packages/backend/TodosApi.Tests/bin packages/backend/TodosApi.Tests/obj"
   }
 }

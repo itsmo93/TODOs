@@ -1,14 +1,15 @@
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS openapi-export
 WORKDIR /src
-COPY packages/backend/TodosApi.csproj packages/backend/Directory.Build.props packages/backend/
-COPY packages/backend/.config/ packages/backend/.config/
-RUN dotnet restore packages/backend/TodosApi.csproj
-RUN dotnet tool restore --tool-manifest packages/backend/.config/dotnet-tools.json
-COPY packages/backend/ packages/backend/
+COPY packages/backend/Directory.Build.props packages/backend/
+COPY packages/backend/TodosApi/TodosApi.csproj packages/backend/TodosApi/
+COPY packages/backend/TodosApi/.config/ packages/backend/TodosApi/.config/
+RUN dotnet restore packages/backend/TodosApi/TodosApi.csproj
+RUN dotnet tool restore --tool-manifest packages/backend/TodosApi/.config/dotnet-tools.json
+COPY packages/backend/TodosApi/ packages/backend/TodosApi/
 ENV Jwt__Key="SwaggerExportKeyNotUsedForSigning00000000000000"
 ENV ConnectionStrings__DefaultConnection="Data Source=:memory:"
-RUN dotnet build packages/backend -o /tmp/build
-RUN cd packages/backend && dotnet swagger tofile --output /tmp/openapi.json /tmp/build/TodosApi.dll v1
+RUN dotnet build packages/backend/TodosApi -o /tmp/build
+RUN cd packages/backend/TodosApi && dotnet swagger tofile --output /tmp/openapi.json /tmp/build/TodosApi.dll v1
 
 FROM node:22-alpine AS sdk-build
 WORKDIR /sdk
