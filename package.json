@@ -2,15 +2,13 @@
   "name": "todos-monorepo",
   "private": true,
   "scripts": {
-    "dev:build": "docker compose -f docker-compose.dev.yml build",
-    "dev:start": "docker compose -f docker-compose.dev.yml up --build",
+    "dev:build": "docker build -f packages/sdk/Dockerfile -t todos-monorepo/sdk:dev . && docker compose -f docker-compose.dev.yml build",
+    "dev:start": "docker compose -f docker-compose.dev.yml up",
     "dev:stop": "docker compose -f docker-compose.dev.yml down",
-    "prod:build": "docker compose build",
-    "prod:start": "docker compose up --build",
+    "prod:build": "docker build -f packages/sdk/Dockerfile -t todos-monorepo/sdk . && docker compose build",
+    "prod:start": "docker compose up",
     "prod:stop": "docker compose down",
-    "test:integ": "docker build -f packages/integ-tests/Dockerfile -t todos-monorepo/integ-tests . && docker run --rm todos-monorepo/integ-tests",
-    "test:frontend": "npm test --prefix packages/frontend",
-    "lint:backend": "docker build -f packages/backend/Dockerfile --target dev -t todos-monorepo/backend:lint packages/backend && docker run --rm todos-monorepo/backend:lint dotnet build --no-restore -warnaserror",
-    "clean": "docker compose down --rmi local --volumes && docker compose -f docker-compose.dev.yml down --rmi local --volumes && docker rmi todos-monorepo/integ-tests 2>/dev/null; rm -rf packages/frontend/node_modules packages/frontend/dist packages/backend/bin packages/backend/obj packages/integ-tests/bin packages/integ-tests/obj"
+    "test:integ": "docker compose -f docker-compose.dev.yml --profile test up --abort-on-container-exit --exit-code-from integ-tests && docker compose -f docker-compose.dev.yml --profile test down -v",
+    "clean": "docker compose down --rmi local --volumes; docker compose -f docker-compose.dev.yml --profile test down --rmi local --volumes; docker rmi todos-monorepo/sdk todos-monorepo/sdk:dev 2>/dev/null; rm -rf packages/frontend/node_modules packages/frontend/dist packages/sdk/node_modules packages/sdk/dist packages/integ-tests/node_modules packages/backend/bin packages/backend/obj"
   }
 }

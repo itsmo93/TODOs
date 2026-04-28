@@ -46,3 +46,8 @@ docs/
 
 # TypeScript
 *.tsbuildinfo
+
+# SDK generated files
+packages/sdk/openapi.json
+packages/sdk/src/generated/
+packages/backend/openapi.json

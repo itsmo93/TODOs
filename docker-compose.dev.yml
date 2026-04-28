@@ -15,12 +15,20 @@ services:
       - ./packages/backend:/src
       - backend-data:/src/db-data
     command: sh -c "dotnet restore && dotnet watch run --no-launch-profile"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:5079/swagger/v1/swagger.json"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
 
   frontend:
     image: todos-monorepo/frontend:dev
     build:
       context: ./packages/frontend
       target: dev
+      additional_contexts:
+        sdk: docker-image://todos-monorepo/sdk:dev
     ports:
       - "5173:5173"
     environment:
@@ -29,6 +37,20 @@ services:
       - ./packages/frontend/src:/app/src
     depends_on:
       - backend
+
+  integ-tests:
+    image: todos-monorepo/integ-tests:dev
+    build:
+      context: ./packages/integ-tests
+      additional_contexts:
+        sdk: docker-image://todos-monorepo/sdk:dev
+    environment:
+      - API_URL=http://backend:5079/api
+    depends_on:
+      backend:
+        condition: service_healthy
+    profiles:
+      - test
 
 volumes:
   backend-data:
