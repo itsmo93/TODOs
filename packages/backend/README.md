@@ -6,6 +6,8 @@ A .NET 8 REST API for task management with JWT authentication, built on SQLite a
 
 ```
 packages/backend/
+├── Constants/
+│   └── TaskStatuses.cs            # Valid status values (Pending, In Progress, Completed)
 ├── Controllers/
 │   ├── AuthController.cs          # Registration and login endpoints
 │   └── TasksController.cs         # Task CRUD + listing with filters
@@ -42,9 +44,11 @@ packages/backend/
 ├── TodosApi.csproj                # Project file (.NET 8)
 ├── Directory.Build.props          # Analyzers and code quality settings
 ├── .editorconfig                  # C# code style and naming rules
-├── Dockerfile                     # Multi-stage: dev → build → runtime
-├── appsettings.json               # Default config (JWT, DB, logging)
-└── appsettings.Development.json   # Dev-specific log levels
+├── Dockerfile                     # Multi-stage: dev → openapi-export → build → runtime
+├── appsettings.json               # Default config (DB, JWT issuer/audience, logging)
+├── appsettings.Development.json   # Dev-specific settings (JWT signing key, log levels)
+├── global.json                    # Pins .NET SDK version (8.0.420, latestPatch rollforward)
+└── openapi.json                   # Exported OpenAPI spec (generated from openapi-export stage)
 ```
 
 ## API Endpoints
@@ -136,7 +140,7 @@ All errors follow a consistent format:
 1. User registers or logs in via `/api/auth/*`
 2. Server validates credentials, hashes passwords with BCrypt
 3. On success, a JWT is generated with `NameIdentifier` (user ID) and `Email` claims
-4. Token is signed with HMAC-SHA256, configured in `appsettings.json` under `Jwt`
+4. Token is signed with HMAC-SHA256; the signing key is configured in `appsettings.Development.json` (dev) or via the `Jwt__Key` environment variable (Docker/production)
 5. Client sends `Authorization: Bearer <token>` on subsequent requests
 6. The `[Authorize]` attribute on `TasksController` triggers JWT validation
 7. `TasksController.GetUserId()` extracts the user ID from the token claims
@@ -215,37 +219,35 @@ Analyzers run automatically on every `dotnet build`. Configuration lives in two 
 - Style: file-scoped namespaces, `var` only when type is apparent, pattern matching preferred
 - Formatting: Allman braces, 4-space indentation, consistent spacing
 
-To run linting with strict mode (warnings as errors):
-```bash
-npm run lint:backend
-```
-
 ## Docker
 
-The Dockerfile has three stages:
+The Dockerfile has four stages:
 
-| Stage     | Base Image                          | Purpose                              |
-|-----------|-------------------------------------|--------------------------------------|
-| `dev`     | `mcr.microsoft.com/dotnet/sdk:8.0`  | Development with hot reload          |
-| `build`   | (extends `dev`)                     | `dotnet publish -c Release`          |
-| `runtime` | `mcr.microsoft.com/dotnet/aspnet:8.0`| Production — runtime only, no SDK   |
+| Stage            | Base Image                          | Purpose                                          |
+|------------------|-------------------------------------|--------------------------------------------------|
+| `dev`            | `mcr.microsoft.com/dotnet/sdk:8.0`  | Development with hot reload (`dotnet watch run`)  |
+| `openapi-export` | (extends `dev`)                     | Builds the project and exports `openapi.json` via `dotnet swagger tofile` |
+| `build`          | (extends `dev`)                     | `dotnet publish -c Release`                       |
+| `runtime`        | `mcr.microsoft.com/dotnet/aspnet:8.0`| Production — runtime only, no SDK; includes `curl` for healthchecks |
+
+The monorepo also builds a shared SDK image (`todos-monorepo/sdk`) used by the frontend and integration test containers. The SDK must be built before running `docker compose`.
 
 ## Scripts (from monorepo root)
 
 | Script            | Command                          | Description                                    |
 |-------------------|----------------------------------|------------------------------------------------|
-| `npm run dev:start`  | `docker compose -f docker-compose.dev.yml up --build` | Start dev environment with hot reload |
-| `npm run dev:stop`   | `docker compose -f docker-compose.dev.yml down`       | Stop dev environment                  |
-| `npm run prod:build` | `docker compose build`                                | Build production images               |
-| `npm run prod:start` | `docker compose up --build`                           | Start production environment          |
-| `npm run prod:stop`  | `docker compose down`                                 | Stop production environment           |
-| `npm run lint:backend` | Build dev image + `dotnet build -warnaserror`       | Lint with strict mode                 |
-| `npm run test:integ` | Build + run integration test container                 | Run integration tests                 |
-| `npm run clean`      | Remove containers, images, volumes, build artifacts    | Full cleanup                          |
+| `npm run dev:build`  | Build SDK dev image + `docker compose -f docker-compose.dev.yml build` | Build dev images |
+| `npm run dev:start`  | `docker compose -f docker-compose.dev.yml up` | Start dev environment with hot reload |
+| `npm run dev:stop`   | `docker compose -f docker-compose.dev.yml down` | Stop dev environment |
+| `npm run prod:build` | Build SDK image + `docker compose build` | Build production images |
+| `npm run prod:start` | `docker compose up` | Start production environment |
+| `npm run prod:stop`  | `docker compose down` | Stop production environment |
+| `npm run test:integ` | Run integration tests via docker compose `test` profile | Run integration tests against the backend |
+| `npm run clean`      | Remove containers, images, volumes, and build artifacts | Full cleanup |
 
 ## Configuration
 
-**`appsettings.json`**:
+**`appsettings.json`** — shared settings (no secrets):
 ```json
 {
   "ConnectionStrings": {
@@ -254,15 +256,24 @@ The Dockerfile has three stages:
   "Jwt": {
     "Issuer": "TodosApi",
     "Audience": "TodosApiUsers",
-    "Key": "SuperSecretKeyForDevelopmentThatIsLongEnoughForHS256Algorithm!",
     "ExpiryInMinutes": 60
   }
 }
 ```
 
-In Docker, the connection string is overridden via environment variable:
+**`appsettings.Development.json`** — dev-only settings (includes JWT signing key):
+```json
+{
+  "Jwt": {
+    "Key": "SuperSecretKeyForDevelopmentThatIsLongEnoughForHS256Algorithm!"
+  }
+}
+```
+
+In Docker, the connection string and JWT key are overridden via environment variables:
 ```
 ConnectionStrings__DefaultConnection=Data Source=/app/data/todos.db
+Jwt__Key=SuperSecretKeyForDevelopmentThatIsLongEnoughForHS256Algorithm!
 ```
 
 The JWT key should be replaced with a proper secret in production via environment variables or a secrets manager.
@@ -276,9 +287,9 @@ The JWT key should be replaced with a proper secret in production via environmen
 | `Microsoft.AspNetCore.Authentication.JwtBearer` | 8.0.11   | JWT authentication middleware  |
 | `BCrypt.Net-Next`                               | 4.0.3    | Password hashing               |
 | `Swashbuckle.AspNetCore`                        | 6.9.0    | Swagger/OpenAPI documentation  |
-| `StyleCop.Analyzers`                            | 1.2.0-β  | Code style analysis            |
-| `Roslynator.Analyzers`                          | 4.12.9   | Code quality analysis          |
+| `StyleCop.Analyzers`                            | 1.2.0-β  | Code style analysis (via `Directory.Build.props`) |
+| `Roslynator.Analyzers`                          | 4.12.9   | Code quality analysis (via `Directory.Build.props`) |
 
 ## Swagger
 
-Available in development mode at `http://localhost:5079/swagger`. Includes a "Bearer" security definition — click "Authorize" and paste your JWT token to test authenticated endpoints.
+Swagger JSON is served in all environments at `http://localhost:5079/swagger/v1/swagger.json` (also used as the Docker healthcheck endpoint). The Swagger UI is available in development mode at `http://localhost:5079/swagger`. Click "Authorize" and paste your JWT token to test authenticated endpoints.

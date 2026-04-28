@@ -9,10 +9,12 @@ A full-stack task management application with JWT authentication, task CRUD, fil
 | Backend  | .NET 8 Web API, Entity Framework Core, SQLite    |
 | Auth     | JWT Bearer tokens, BCrypt password hashing        |
 | Frontend | React 19, TypeScript, Vite, TanStack Query v5    |
+| Styling  | Bootstrap 5                                       |
 | Routing  | React Router v7                                   |
 | HTTP     | Axios                                             |
+| SDK      | `@todos/sdk` — shared types + typed API client, generated from OpenAPI spec via `openapi-typescript` |
 | Linting  | StyleCop + Roslynator (.NET), ESLint (frontend)   |
-| Testing  | xUnit, WebApplicationFactory (integration tests)  |
+| Testing  | Vitest + React Testing Library (frontend), Vitest + SDK client (integration) |
 | Docs     | Swagger / OpenAPI                                 |
 | Infra    | Docker, Docker Compose, nginx                     |
 
@@ -21,15 +23,17 @@ A full-stack task management application with JWT authentication, task CRUD, fil
 ```
 packages/
   backend/        .NET 8 REST API with JWT auth, SQLite, EF Core
-  frontend/       React + Vite SPA with TanStack Query
-  integ-tests/    End-to-end API tests (xUnit + in-memory SQLite)
+  sdk/            Shared TypeScript SDK — generated types + typed API client from OpenAPI spec
+  frontend/       React + Vite SPA with TanStack Query, Bootstrap 5
+  integ-tests/    End-to-end API tests (Vitest + SDK client against live backend)
 ```
 
 Each package has its own README with detailed documentation:
 
 - [Backend README](packages/backend/README.md) — API endpoints, auth flow, data model, design decisions, linting setup
+- [SDK README](packages/sdk/README.md) — code generation pipeline, exports, Docker build
 - [Frontend README](packages/frontend/README.md) — component architecture, routing, data fetching, styling, auth context
-- [Integration Tests README](packages/integ-tests/README.md) — test infrastructure, full test coverage breakdown (58 tests)
+- [Integration Tests README](packages/integ-tests/README.md) — test helpers, Vitest config, full test coverage breakdown (58 tests)
 
 ## Prerequisites
 
@@ -42,6 +46,12 @@ No .NET SDK, no global toolchains. Everything builds and runs inside Docker.
 
 ### Development (with hot reload)
 
+Build the images first (includes the SDK):
+```bash
+npm run dev:build
+```
+
+Then start the dev environment:
 ```bash
 npm run dev:start
 ```
@@ -58,7 +68,9 @@ npm run dev:stop
 
 ### Production
 
+Build and start (includes the SDK):
 ```bash
+npm run prod:build
 npm run prod:start
 ```
 
@@ -73,20 +85,20 @@ npm run prod:stop
 
 ### Linting
 
-Backend linting (StyleCop + Roslynator + .NET analyzers, warnings as errors):
-```bash
-npm run lint:backend
-```
+Backend linting (StyleCop + Roslynator + .NET analyzers) runs automatically on every `dotnet build` inside the Docker container. Warnings are enforced at build time via `EnforceCodeStyleInBuild`.
 
 Frontend linting (ESLint) is baked into the build — it runs automatically as the first step of `npm run build` inside the frontend container. You can also run it standalone inside the frontend package with `npm run lint`.
 
 ### Testing
 
+Integration tests (58 tests against a live backend):
 ```bash
 npm run test:integ
 ```
 
-Builds a Docker image with both the backend and test projects, then runs all 58 integration tests against an in-memory SQLite database.
+This spins up the backend in Docker, waits for the healthcheck, runs all integration tests via Vitest, and tears everything down.
+
+Frontend unit tests run as part of the frontend build (`vitest --run`). They can also be run standalone inside the frontend package with `npm run test`.
 
 ### Clean Up
 
@@ -100,14 +112,13 @@ Removes all containers, images, volumes, and local build artifacts (`node_module
 
 | Script               | Description                                              |
 |----------------------|----------------------------------------------------------|
-| `npm run dev:build`  | Build development Docker images                          |
+| `npm run dev:build`  | Build SDK + development Docker images                    |
 | `npm run dev:start`  | Start dev environment with hot reload                    |
 | `npm run dev:stop`   | Stop dev environment                                     |
-| `npm run prod:build` | Build production Docker images                           |
+| `npm run prod:build` | Build SDK + production Docker images                     |
 | `npm run prod:start` | Start production environment                             |
 | `npm run prod:stop`  | Stop production environment                              |
-| `npm run lint:backend` | Run backend linting (warnings as errors)               |
-| `npm run test:integ` | Run integration tests in Docker                          |
+| `npm run test:integ` | Run 58 integration tests in Docker against live backend  |
 | `npm run clean`      | Remove all containers, images, volumes, build artifacts  |
 
 ## API Overview
@@ -140,11 +151,11 @@ See the [Backend README](packages/backend/README.md) for full request/response e
 - **No refresh tokens.** Tokens expire after 60 minutes with no refresh flow. For a production app, a refresh token mechanism would improve UX without compromising security.
 - **Status as strings, not enums.** Status values are validated via a shared constants class rather than a database enum. This keeps the migration story simple and avoids EF Core enum mapping quirks with SQLite.
 - **No real-time updates.** Task lists are refreshed via React Query's invalidation on mutation. For a collaborative app, SignalR or WebSockets would be needed.
+- **Contract-first SDK.** Types and API client are generated from the backend's OpenAPI spec into a shared SDK package. This eliminates contract drift between frontend and backend, at the cost of an extra build step.
 
 ## What I'd Build Next
 
 - **Refresh token flow** — silent token renewal to avoid forcing re-login every hour.
-- **Frontend tests** — Vitest + React Testing Library for key flows (login, task CRUD, error states).
 - **Rate limiting** — protect auth endpoints from brute-force attempts.
 - **Task priorities** — a priority field (low/medium/high) with sorting support.
 - **Bulk operations** — multi-select and batch status updates or deletes.
