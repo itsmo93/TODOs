@@ -8,107 +8,50 @@ interface TaskItemProps {
   deleteError?: string | null;
 }
 
-const statusColors: Record<string, { bg: string; color: string }> = {
-  Pending: { bg: '#fef3c7', color: '#92400e' },
-  'In Progress': { bg: '#dbeafe', color: '#1e40af' },
-  Completed: { bg: '#d1fae5', color: '#065f46' },
+const statusBadge: Record<string, string> = {
+  Pending: 'bg-warning text-dark',
+  'In Progress': 'bg-info text-dark',
+  Completed: 'bg-success',
 };
 
 export default function TaskItem({ task, onEdit, onDelete, deleteError }: TaskItemProps) {
   const [showConfirm, setShowConfirm] = useState(false);
-  const badge = statusColors[task.status] ?? { bg: '#f3f4f6', color: '#374151' };
 
-  const handleDeleteClick = () => {
-    setShowConfirm(true);
-  };
-
-  const handleConfirmDelete = () => {
-    setShowConfirm(false);
-    onDelete(task.id);
-  };
-
-  const handleCancelDelete = () => {
-    setShowConfirm(false);
-  };
+  const handleDeleteClick = () => setShowConfirm(true);
+  const handleConfirmDelete = () => { setShowConfirm(false); onDelete(task.id); };
+  const handleCancelDelete = () => setShowConfirm(false);
 
   return (
-    <li
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        padding: '12px 16px',
-        borderBottom: '1px solid #e5e7eb',
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span style={{ fontWeight: 600 }}>{task.title}</span>
-            <span
-              style={{
-                fontSize: 12,
-                padding: '2px 8px',
-                borderRadius: 9999,
-                background: badge.bg,
-                color: badge.color,
-                fontWeight: 500,
-                whiteSpace: 'nowrap',
-              }}
-            >
+    <li className="list-group-item">
+      <div className="d-flex align-items-center justify-content-between">
+        <div className="flex-grow-1 me-3" style={{ minWidth: 0 }}>
+          <div className="d-flex align-items-center gap-2 flex-wrap">
+            <span className="fw-semibold">{task.title}</span>
+            <span className={`badge ${statusBadge[task.status] ?? 'bg-secondary'}`}>
               {task.status}
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4, fontSize: 13, color: '#6b7280' }}>
+          <div className="d-flex align-items-center gap-2 mt-1 small text-muted flex-wrap">
             {task.dueDate && <span>Due: {task.dueDate}</span>}
-            {task.tags.length > 0 && (
-              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                {task.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    style={{
-                      fontSize: 11,
-                      padding: '1px 6px',
-                      borderRadius: 4,
-                      background: '#f3f4f6',
-                      color: '#374151',
-                    }}
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
+            {task.tags.length > 0 && task.tags.map((tag) => (
+              <span key={tag} className="badge bg-light text-dark border">{tag}</span>
+            ))}
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 8, marginLeft: 12, flexShrink: 0 }}>
+        <div className="d-flex gap-2 flex-shrink-0">
           <button
+            className="btn btn-outline-secondary btn-sm"
             onClick={() => onEdit(task)}
             aria-label={`Edit ${task.title}`}
-            style={{
-              padding: '6px 12px',
-              borderRadius: 6,
-              border: '1px solid var(--border, #d1d5db)',
-              background: '#fff',
-              cursor: 'pointer',
-              fontSize: 13,
-            }}
           >
             Edit
           </button>
           <button
+            className="btn btn-outline-danger btn-sm"
             onClick={handleDeleteClick}
             aria-label={`Delete ${task.title}`}
-            style={{
-              padding: '6px 12px',
-              borderRadius: 6,
-              border: '1px solid #fca5a5',
-              background: '#fff',
-              color: '#dc2626',
-              cursor: 'pointer',
-              fontSize: 13,
-            }}
           >
             Delete
           </button>
@@ -116,63 +59,15 @@ export default function TaskItem({ task, onEdit, onDelete, deleteError }: TaskIt
       </div>
 
       {showConfirm && (
-        <div
-          role="alert"
-          style={{
-            marginTop: 8,
-            padding: '8px 12px',
-            background: '#fef2f2',
-            borderRadius: 6,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            fontSize: 13,
-          }}
-        >
-          <span style={{ color: '#991b1b' }}>Delete this task?</span>
-          <button
-            onClick={handleConfirmDelete}
-            style={{
-              padding: '4px 12px',
-              borderRadius: 4,
-              border: 'none',
-              background: '#dc2626',
-              color: '#fff',
-              cursor: 'pointer',
-              fontSize: 12,
-              fontWeight: 600,
-            }}
-          >
-            Confirm
-          </button>
-          <button
-            onClick={handleCancelDelete}
-            style={{
-              padding: '4px 12px',
-              borderRadius: 4,
-              border: '1px solid #d1d5db',
-              background: '#fff',
-              cursor: 'pointer',
-              fontSize: 12,
-            }}
-          >
-            Cancel
-          </button>
+        <div className="alert alert-warning d-flex align-items-center gap-2 mt-2 mb-0 py-2" role="alert">
+          <span>Delete this task?</span>
+          <button className="btn btn-danger btn-sm" onClick={handleConfirmDelete}>Confirm</button>
+          <button className="btn btn-outline-secondary btn-sm" onClick={handleCancelDelete}>Cancel</button>
         </div>
       )}
 
       {deleteError && (
-        <div
-          role="alert"
-          style={{
-            marginTop: 8,
-            padding: '6px 12px',
-            background: '#fef2f2',
-            borderRadius: 6,
-            color: '#dc2626',
-            fontSize: 13,
-          }}
-        >
+        <div className="alert alert-danger mt-2 mb-0 py-2 small" role="alert">
           {deleteError}
         </div>
       )}

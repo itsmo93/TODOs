@@ -33,66 +33,60 @@ export default function LoginForm() {
     : null;
 
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: 400, margin: '0 auto', textAlign: 'left' }}>
-      <h2 style={{ textAlign: 'center', marginBottom: 24 }}>Log In</h2>
+    <div className="card shadow-sm" style={{ maxWidth: 420, width: '100%' }}>
+      <div className="card-body p-4">
+        <h2 className="card-title text-center mb-4">Log In</h2>
 
-      {apiError && (
-        <div role="alert" style={{ color: '#dc2626', background: '#fef2f2', padding: '8px 12px', borderRadius: 6, marginBottom: 16 }}>
-          {apiError}
-        </div>
-      )}
+        {apiError && (
+          <div className="alert alert-danger" role="alert">
+            {apiError}
+          </div>
+        )}
 
-      {validationError && (
-        <div role="alert" style={{ color: '#dc2626', background: '#fef2f2', padding: '8px 12px', borderRadius: 6, marginBottom: 16 }}>
-          {validationError}
-        </div>
-      )}
+        {validationError && (
+          <div className="alert alert-danger" role="alert">
+            {validationError}
+          </div>
+        )}
 
-      <div style={{ marginBottom: 16 }}>
-        <label htmlFor="email" style={{ display: 'block', marginBottom: 4, fontWeight: 500 }}>Email</label>
-        <input
-          id="email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', boxSizing: 'border-box' }}
-        />
+        <form onSubmit={handleSubmit}>
+          <div className="mb-3">
+            <label htmlFor="email" className="form-label">Email</label>
+            <input
+              id="email"
+              type="email"
+              className="form-control"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="mb-4">
+            <label htmlFor="password" className="form-label">Password</label>
+            <input
+              id="password"
+              type="password"
+              className="form-control"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="btn btn-primary w-100"
+            disabled={loginMutation.isPending}
+          >
+            {loginMutation.isPending ? 'Logging in…' : 'Log In'}
+          </button>
+        </form>
+
+        <p className="text-center mt-3 mb-0">
+          Don't have an account? <Link to="/register">Register</Link>
+        </p>
       </div>
-
-      <div style={{ marginBottom: 24 }}>
-        <label htmlFor="password" style={{ display: 'block', marginBottom: 4, fontWeight: 500 }}>Password</label>
-        <input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', boxSizing: 'border-box' }}
-        />
-      </div>
-
-      <button
-        type="submit"
-        disabled={loginMutation.isPending}
-        style={{
-          width: '100%',
-          padding: '10px 0',
-          borderRadius: 6,
-          border: 'none',
-          background: 'var(--accent)',
-          color: '#fff',
-          fontWeight: 600,
-          cursor: loginMutation.isPending ? 'not-allowed' : 'pointer',
-          opacity: loginMutation.isPending ? 0.7 : 1,
-        }}
-      >
-        {loginMutation.isPending ? 'Logging in…' : 'Log In'}
-      </button>
-
-      <p style={{ textAlign: 'center', marginTop: 16 }}>
-        Don't have an account? <Link to="/register">Register</Link>
-      </p>
-    </form>
+    </div>
   );
 }

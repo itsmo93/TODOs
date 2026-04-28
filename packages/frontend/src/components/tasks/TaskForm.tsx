@@ -8,27 +8,6 @@ interface TaskFormProps {
   onClose: () => void;
 }
 
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '8px 12px',
-  borderRadius: 6,
-  border: '1px solid #d1d5db',
-  boxSizing: 'border-box',
-  fontSize: 14,
-};
-
-const labelStyle: React.CSSProperties = {
-  display: 'block',
-  marginBottom: 4,
-  fontWeight: 500,
-};
-
-const fieldErrorStyle: React.CSSProperties = {
-  color: '#dc2626',
-  fontSize: 13,
-  marginTop: 4,
-};
-
 export default function TaskForm({ task, onClose }: TaskFormProps) {
   const isEdit = !!task;
 
@@ -98,7 +77,7 @@ export default function TaskForm({ task, onClose }: TaskFormProps) {
     const errors = key ? fieldErrors[key] : undefined;
     if (!errors?.length) return null;
     return (
-      <div style={fieldErrorStyle}>
+      <div className="invalid-feedback d-block">
         {errors.map((msg) => (
           <div key={msg}>{msg}</div>
         ))}
@@ -107,50 +86,50 @@ export default function TaskForm({ task, onClose }: TaskFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: 480, margin: '0 auto', textAlign: 'left' }}>
-      <h3 style={{ marginBottom: 16 }}>{isEdit ? 'Edit Task' : 'New Task'}</h3>
+    <form onSubmit={handleSubmit}>
+      <h5 className="mb-3">{isEdit ? 'Edit Task' : 'New Task'}</h5>
 
       {generalError && (
-        <div role="alert" style={{ color: '#dc2626', background: '#fef2f2', padding: '8px 12px', borderRadius: 6, marginBottom: 16 }}>
+        <div className="alert alert-danger" role="alert">
           {generalError}
         </div>
       )}
 
-      <div style={{ marginBottom: 16 }}>
-        <label htmlFor="task-title" style={labelStyle}>Title</label>
+      <div className="mb-3">
+        <label htmlFor="task-title" className="form-label">Title</label>
         <input
           id="task-title"
           type="text"
+          className="form-control"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
           maxLength={200}
-          style={inputStyle}
         />
         {renderFieldErrors('title')}
       </div>
 
-      <div style={{ marginBottom: 16 }}>
-        <label htmlFor="task-description" style={labelStyle}>Description</label>
+      <div className="mb-3">
+        <label htmlFor="task-description" className="form-label">Description</label>
         <textarea
           id="task-description"
+          className="form-control"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           maxLength={2000}
           rows={3}
-          style={{ ...inputStyle, resize: 'vertical' }}
         />
         {renderFieldErrors('description')}
       </div>
 
       {isEdit && (
-        <div style={{ marginBottom: 16 }}>
-          <label htmlFor="task-status" style={labelStyle}>Status</label>
+        <div className="mb-3">
+          <label htmlFor="task-status" className="form-label">Status</label>
           <select
             id="task-status"
+            className="form-select"
             value={status}
             onChange={(e) => setStatus(e.target.value)}
-            style={inputStyle}
           >
             <option value="Pending">Pending</option>
             <option value="In Progress">In Progress</option>
@@ -160,60 +139,36 @@ export default function TaskForm({ task, onClose }: TaskFormProps) {
         </div>
       )}
 
-      <div style={{ marginBottom: 16 }}>
-        <label htmlFor="task-dueDate" style={labelStyle}>Due Date</label>
+      <div className="mb-3">
+        <label htmlFor="task-dueDate" className="form-label">Due Date</label>
         <input
           id="task-dueDate"
           type="date"
+          className="form-control"
           value={dueDate}
           onChange={(e) => setDueDate(e.target.value)}
-          style={inputStyle}
         />
         {renderFieldErrors('dueDate')}
       </div>
 
-      <div style={{ marginBottom: 24 }}>
-        <label htmlFor="task-tags" style={labelStyle}>Tags (comma-separated)</label>
+      <div className="mb-4">
+        <label htmlFor="task-tags" className="form-label">Tags (comma-separated)</label>
         <input
           id="task-tags"
           type="text"
+          className="form-control"
           value={tagsInput}
           onChange={(e) => setTagsInput(e.target.value)}
           placeholder="e.g. work, urgent"
-          style={inputStyle}
         />
         {renderFieldErrors('tags')}
       </div>
 
-      <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
-        <button
-          type="button"
-          onClick={onClose}
-          style={{
-            padding: '8px 20px',
-            borderRadius: 6,
-            border: '1px solid #d1d5db',
-            background: '#fff',
-            cursor: 'pointer',
-            fontWeight: 500,
-          }}
-        >
+      <div className="d-flex gap-2 justify-content-end">
+        <button type="button" className="btn btn-outline-secondary" onClick={onClose}>
           Cancel
         </button>
-        <button
-          type="submit"
-          disabled={isPending}
-          style={{
-            padding: '8px 20px',
-            borderRadius: 6,
-            border: 'none',
-            background: 'var(--accent, #3b82f6)',
-            color: '#fff',
-            fontWeight: 600,
-            cursor: isPending ? 'not-allowed' : 'pointer',
-            opacity: isPending ? 0.7 : 1,
-          }}
-        >
+        <button type="submit" className="btn btn-primary" disabled={isPending}>
           {isPending ? 'Saving…' : isEdit ? 'Update' : 'Create'}
         </button>
       </div>

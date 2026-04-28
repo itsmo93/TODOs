@@ -59,99 +59,66 @@ export default function TasksPage() {
   };
 
   return (
-    <div style={{ maxWidth: 800, margin: '0 auto', padding: 24 }}>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 16,
-        }}
-      >
-        <h1 style={{ margin: 0 }}>My Tasks</h1>
-        <div style={{ display: 'flex', gap: 8 }}>
+    <div className="container py-4" style={{ maxWidth: 860 }}>
+      <div className="d-flex align-items-center justify-content-between mb-3">
+        <h1 className="h3 mb-0">My Tasks</h1>
+        <div className="d-flex gap-2">
           <button
-            onClick={() => {
-              setEditingTask(null);
-              setShowForm(true);
-            }}
-            style={{
-              padding: '8px 16px',
-              borderRadius: 6,
-              border: 'none',
-              background: 'var(--accent, #3b82f6)',
-              color: '#fff',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
+            className="btn btn-primary"
+            onClick={() => { setEditingTask(null); setShowForm(true); }}
           >
             New Task
           </button>
-          <button
-            onClick={logout}
-            style={{
-              padding: '8px 16px',
-              borderRadius: 6,
-              border: '1px solid #d1d5db',
-              background: '#fff',
-              cursor: 'pointer',
-              fontWeight: 500,
-            }}
-          >
+          <button className="btn btn-outline-secondary" onClick={logout}>
             Logout
           </button>
         </div>
       </div>
 
-      <TaskFilters params={params} onChange={handleFilterChange} />
+      <div className="card shadow-sm">
+        <div className="card-body pb-2">
+          <TaskFilters params={params} onChange={handleFilterChange} />
+        </div>
 
-      <TaskList
-        tasks={data?.items ?? []}
-        isLoading={isLoading}
-        isError={isError}
-        error={error}
-        onRetry={() => void refetch()}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-        deleteErrors={deleteErrors}
-      />
-
-      {data && (
-        <Pagination
-          page={data.page}
-          pageSize={data.pageSize}
-          totalCount={data.totalCount}
-          onPageChange={handlePageChange}
+        <TaskList
+          tasks={data?.items ?? []}
+          isLoading={isLoading}
+          isError={isError}
+          error={error}
+          onRetry={() => void refetch()}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+          deleteErrors={deleteErrors}
         />
-      )}
+
+        {data && (
+          <div className="card-footer bg-transparent">
+            <Pagination
+              page={data.page}
+              pageSize={data.pageSize}
+              totalCount={data.totalCount}
+              onPageChange={handlePageChange}
+            />
+          </div>
+        )}
+      </div>
 
       {showForm && (
         <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0,0,0,0.3)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 50,
-          }}
+          className="modal d-block"
+          tabIndex={-1}
+          style={{ backgroundColor: 'rgba(0,0,0,0.4)' }}
+          onClick={(e) => { if (e.target === e.currentTarget) handleFormClose(); }}
         >
-          <div
-            style={{
-              background: '#fff',
-              borderRadius: 12,
-              padding: 24,
-              width: '100%',
-              maxWidth: 520,
-              maxHeight: '90vh',
-              overflow: 'auto',
-            }}
-          >
-            <TaskForm
-              task={editingTask ?? undefined}
-              onClose={handleFormClose}
-            />
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content">
+              <div className="modal-body p-4">
+                <TaskForm
+                  task={editingTask ?? undefined}
+                  onClose={handleFormClose}
+                />
+              </div>
+            </div>
           </div>
         </div>
       )}

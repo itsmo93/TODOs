@@ -5,52 +5,27 @@ interface TaskFiltersProps {
   onChange: (params: TaskListParams) => void;
 }
 
-const inputStyle: React.CSSProperties = {
-  padding: '6px 10px',
-  borderRadius: 6,
-  border: '1px solid #d1d5db',
-  fontSize: 14,
-  minWidth: 0,
-};
-
-const labelStyle: React.CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 4,
-  fontSize: 13,
-  color: '#374151',
-  fontWeight: 500,
-};
-
 export default function TaskFilters({ params, onChange }: TaskFiltersProps) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: 12,
-        alignItems: 'flex-end',
-        padding: '12px 0',
-      }}
-    >
-      <label style={labelStyle}>
-        Search
+    <div className="row g-2 mb-3">
+      <div className="col-md-3 col-sm-6">
+        <label className="form-label small fw-medium">Search</label>
         <input
           type="text"
+          className="form-control form-control-sm"
           placeholder="Search tasks…"
           value={params.search ?? ''}
           onChange={(e) => onChange({ ...params, search: e.target.value || undefined, page: 1 })}
-          style={{ ...inputStyle, minWidth: 160 }}
           aria-label="Search tasks"
         />
-      </label>
+      </div>
 
-      <label style={labelStyle}>
-        Status
+      <div className="col-md-2 col-sm-6">
+        <label className="form-label small fw-medium">Status</label>
         <select
+          className="form-select form-select-sm"
           value={params.status ?? ''}
           onChange={(e) => onChange({ ...params, status: e.target.value || undefined, page: 1 })}
-          style={inputStyle}
           aria-label="Filter by status"
         >
           <option value="">All</option>
@@ -58,68 +33,68 @@ export default function TaskFilters({ params, onChange }: TaskFiltersProps) {
           <option value="In Progress">In Progress</option>
           <option value="Completed">Completed</option>
         </select>
-      </label>
+      </div>
 
-      <label style={labelStyle}>
-        Due from
+      <div className="col-md-2 col-sm-6">
+        <label className="form-label small fw-medium">Due from</label>
         <input
           type="date"
+          className="form-control form-control-sm"
           value={params.dueDateFrom ?? ''}
           onChange={(e) => onChange({ ...params, dueDateFrom: e.target.value || undefined, page: 1 })}
-          style={inputStyle}
           aria-label="Due date from"
         />
-      </label>
+      </div>
 
-      <label style={labelStyle}>
-        Due to
+      <div className="col-md-2 col-sm-6">
+        <label className="form-label small fw-medium">Due to</label>
         <input
           type="date"
+          className="form-control form-control-sm"
           value={params.dueDateTo ?? ''}
           onChange={(e) => onChange({ ...params, dueDateTo: e.target.value || undefined, page: 1 })}
-          style={inputStyle}
           aria-label="Due date to"
         />
-      </label>
+      </div>
 
-      <label style={labelStyle}>
-        Tag
+      <div className="col-md-3 col-sm-6">
+        <label className="form-label small fw-medium">Tag</label>
         <input
           type="text"
+          className="form-control form-control-sm"
           placeholder="Filter by tag"
           value={params.tag ?? ''}
           onChange={(e) => onChange({ ...params, tag: e.target.value || undefined, page: 1 })}
-          style={inputStyle}
           aria-label="Filter by tag"
         />
-      </label>
+      </div>
 
-      <label style={labelStyle}>
-        Sort by
+      <div className="col-md-2 col-sm-6">
+        <label className="form-label small fw-medium">Sort by</label>
         <select
+          className="form-select form-select-sm"
           value={params.sortBy ?? 'createdAt'}
           onChange={(e) => onChange({ ...params, sortBy: e.target.value })}
-          style={inputStyle}
           aria-label="Sort by field"
         >
           <option value="createdAt">Created date</option>
           <option value="dueDate">Due date</option>
           <option value="status">Status</option>
         </select>
-      </label>
+      </div>
 
-      <label style={labelStyle}>
-        Direction
+      <div className="col-md-2 col-sm-6">
+        <label className="form-label small fw-medium">Direction</label>
         <select
+          className="form-select form-select-sm"
           value={params.sortDirection ?? 'desc'}
           onChange={(e) => onChange({ ...params, sortDirection: e.target.value })}
-          style={inputStyle}
           aria-label="Sort direction"
         >
           <option value="desc">Descending</option>
           <option value="asc">Ascending</option>
         </select>
-      </label>
+      </div>
     </div>
   );
 }
