@@ -16,7 +16,13 @@ WORKDIR /src
 COPY TodosApi.Tests/TodosApi.Tests.csproj TodosApi.Tests/
 RUN dotnet restore TodosApi.Tests/TodosApi.Tests.csproj
 COPY TodosApi.Tests/ TodosApi.Tests/
-RUN dotnet test TodosApi.Tests --verbosity normal --no-restore
+RUN dotnet test TodosApi.Tests --verbosity normal --no-restore \
+    /p:CollectCoverage=true \
+    /p:CoverletOutputFormat=cobertura \
+    /p:Include="[TodosApi]*" \
+    /p:Exclude="[TodosApi]TodosApi.Migrations.*" \
+    /p:ThresholdType=line \
+    /p:Threshold=60
 
 FROM dev AS openapi-export
 ENV Jwt__Key="SwaggerExportKeyNotUsedForSigning00000000000000"
