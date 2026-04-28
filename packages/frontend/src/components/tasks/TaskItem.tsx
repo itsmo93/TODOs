@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { TaskResponse } from '../../types';
+import type { TaskResponse } from '@todos/sdk';
 
 interface TaskItemProps {
   task: TaskResponse;

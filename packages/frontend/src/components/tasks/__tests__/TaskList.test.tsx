@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import TaskList from '../TaskList';
 import { describe, it, expect, vi } from 'vitest';
-import type { TaskResponse } from '../../../types';
+import type { TaskResponse } from '@todos/sdk';
 
 const noop = vi.fn();
 

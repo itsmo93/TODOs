@@ -2,7 +2,7 @@ import { type FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { useLogin } from '../../hooks/useAuth';
-import type { ErrorResponse } from '../../types';
+import type { ErrorResponse } from '@todos/sdk';
 
 export default function LoginForm() {
   const [email, setEmail] = useState('');

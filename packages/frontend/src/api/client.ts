@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { createAuthApi, createTasksApi } from '@todos/sdk';
 
 const apiClient = axios.create({
   baseURL: '/api',
@@ -19,7 +20,6 @@ apiClient.interceptors.response.use(
       const isAuthPage = ['/login', '/register'].includes(window.location.pathname);
       if (!isAuthPage) {
         localStorage.removeItem('token');
-        // Dispatch a custom event so AuthContext can react without a hard reload
         window.dispatchEvent(new Event('auth:logout'));
       }
     }
@@ -28,3 +28,5 @@ apiClient.interceptors.response.use(
 );
 
 export default apiClient;
+export const authApi = createAuthApi(apiClient);
+export const tasksApi = createTasksApi(apiClient);

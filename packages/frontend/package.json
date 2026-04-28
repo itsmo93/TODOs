@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "eslint . && tsc -b && vite build",
+    "build": "eslint . && tsc -b && vitest --run && vite build",
     "lint": "eslint .",
     "test": "vitest --run",
     "preview": "vite preview"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.100.5",
+    "@todos/sdk": "file:../sdk",
     "axios": "^1.15.2",
     "bootstrap": "^5.3.8",
     "react": "^19.2.5",

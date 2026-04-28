@@ -2,7 +2,7 @@ import { type FormEvent, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { useRegister } from '../../hooks/useAuth';
-import type { ErrorResponse } from '../../types';
+import type { ErrorResponse } from '@todos/sdk';
 
 export default function RegisterForm() {
   const [email, setEmail] = useState('');

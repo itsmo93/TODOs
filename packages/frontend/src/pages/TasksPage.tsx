@@ -6,7 +6,7 @@ import TaskList from '../components/tasks/TaskList';
 import TaskFilters from '../components/tasks/TaskFilters';
 import Pagination from '../components/tasks/Pagination';
 import TaskForm from '../components/tasks/TaskForm';
-import type { TaskListParams, TaskResponse } from '../types';
+import type { TaskListParams, TaskResponse } from '@todos/sdk';
 
 export default function TasksPage() {
   const [params, setParams] = useState<TaskListParams>({

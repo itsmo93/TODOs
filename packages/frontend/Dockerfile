@@ -1,6 +1,13 @@
 FROM node:22-alpine AS dev
 WORKDIR /app
+
+# Copy SDK built output
+COPY --from=sdk /sdk/dist/ /sdk/dist/
+COPY --from=sdk /sdk/package.json /sdk/package.json
+COPY --from=sdk /sdk/node_modules/ /sdk/node_modules/
+
 COPY package.json package-lock.json ./
+RUN sed -i 's|file:../sdk|file:/sdk|' package.json
 RUN npm ci
 COPY . .
 EXPOSE 5173

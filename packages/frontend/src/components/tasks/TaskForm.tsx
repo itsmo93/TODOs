@@ -1,7 +1,7 @@
 import { type FormEvent, useState } from 'react';
 import axios from 'axios';
 import { useCreateTask, useUpdateTask } from '../../hooks/useTaskMutations';
-import type { ErrorResponse, TaskResponse } from '../../types';
+import type { ErrorResponse, TaskResponse } from '@todos/sdk';
 
 interface TaskFormProps {
   task?: TaskResponse;

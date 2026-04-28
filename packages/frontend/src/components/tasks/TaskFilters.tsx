@@ -1,4 +1,4 @@
-import type { TaskListParams } from '../../types';
+import type { TaskListParams } from '@todos/sdk';
 
 interface TaskFiltersProps {
   params: TaskListParams;

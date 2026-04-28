@@ -1,15 +1,15 @@
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { login as loginApi, register as registerApi } from '../api/auth';
+import { authApi } from '../api/client';
 import { useAuthContext } from '../context/useAuthContext';
-import type { LoginRequest, RegisterRequest } from '../types';
+import type { LoginRequest, RegisterRequest } from '@todos/sdk';
 
 export function useLogin() {
   const auth = useAuthContext();
   const navigate = useNavigate();
 
   return useMutation({
-    mutationFn: (data: LoginRequest) => loginApi(data),
+    mutationFn: (data: LoginRequest) => authApi.login(data),
     onSuccess: (response) => {
       auth.login(response.token);
       navigate('/');
@@ -22,7 +22,7 @@ export function useRegister() {
   const navigate = useNavigate();
 
   return useMutation({
-    mutationFn: (data: RegisterRequest) => registerApi(data),
+    mutationFn: (data: RegisterRequest) => authApi.register(data),
     onSuccess: (response) => {
       auth.login(response.token);
       navigate('/');

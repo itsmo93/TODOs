@@ -1,4 +1,4 @@
-import type { TaskResponse } from '../../types';
+import type { TaskResponse } from '@todos/sdk';
 import TaskItem from './TaskItem';
 
 interface TaskListProps {

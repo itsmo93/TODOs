@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { getTasks, getTask } from '../api/tasks';
-import type { TaskListParams } from '../types';
+import { tasksApi } from '../api/client';
+import type { TaskListParams } from '@todos/sdk';
 
 export function useTasks(params: TaskListParams) {
   return useQuery({
     queryKey: ['tasks', params],
-    queryFn: () => getTasks(params),
+    queryFn: () => tasksApi.list(params),
     retry: 1,
   });
 }
@@ -13,7 +13,7 @@ export function useTasks(params: TaskListParams) {
 export function useTask(id: number) {
   return useQuery({
     queryKey: ['tasks', id],
-    queryFn: () => getTask(id),
+    queryFn: () => tasksApi.get(id),
     retry: 1,
   });
 }

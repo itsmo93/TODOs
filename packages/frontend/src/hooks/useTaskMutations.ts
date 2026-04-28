@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createTask, updateTask, deleteTask } from '../api/tasks';
-import type { CreateTaskRequest, UpdateTaskRequest } from '../types';
+import { tasksApi } from '../api/client';
+import type { CreateTaskRequest, UpdateTaskRequest } from '@todos/sdk';
 
 export function useCreateTask() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: CreateTaskRequest) => createTask(data),
+    mutationFn: (data: CreateTaskRequest) => tasksApi.create(data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['tasks'] });
     },
@@ -19,7 +19,7 @@ export function useUpdateTask() {
 
   return useMutation({
     mutationFn: ({ id, data }: { id: number; data: UpdateTaskRequest }) =>
-      updateTask(id, data),
+      tasksApi.update(id, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['tasks'] });
     },
@@ -31,7 +31,7 @@ export function useDeleteTask() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: number) => deleteTask(id),
+    mutationFn: (id: number) => tasksApi.delete(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['tasks'] });
     },
