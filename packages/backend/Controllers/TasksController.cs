@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TodosApi.Constants;
 using TodosApi.DTOs;
 using TodosApi.DTOs.Tasks;
 using TodosApi.Services;
@@ -22,11 +23,6 @@ public class TasksController : ControllerBase
     private static readonly HashSet<string> ValidSortDirectionValues = new(StringComparer.OrdinalIgnoreCase)
     {
         "asc", "desc"
-    };
-
-    private static readonly HashSet<string> ValidStatusValues = new()
-    {
-        "Pending", "In Progress", "Completed"
     };
 
     public TasksController(ITaskService taskService)
@@ -54,7 +50,7 @@ public class TasksController : ControllerBase
             errors["sortDirection"] = new[] { "Invalid sort direction. Valid values: asc, desc" };
         }
 
-        if (request.Status != null && !ValidStatusValues.Contains(request.Status))
+        if (request.Status != null && !TaskStatuses.IsValid(request.Status))
         {
             errors["status"] = new[] { "Invalid status value. Valid values: Pending, In Progress, Completed" };
         }
@@ -97,7 +93,7 @@ public class TasksController : ControllerBase
     {
         var userId = GetUserId();
         var task = await _taskService.CreateTaskAsync(userId, request);
-        return StatusCode(201, task);
+        return CreatedAtAction(nameof(GetTask), new { id = task.Id }, task);
     }
 
     [HttpPut("{id}")]

@@ -130,3 +130,23 @@ Removes all containers, images, volumes, and local build artifacts (`node_module
 | DELETE | `/api/tasks/{id}` | Delete a task                        |
 
 See the [Backend README](packages/backend/README.md) for full request/response examples, query parameters, and error formats.
+
+## Assumptions & Trade-Offs
+
+- **No repository pattern.** Services query `AppDbContext` directly. For a project this size, an extra abstraction adds complexity without meaningful benefit. In a larger codebase, a repository layer would make sense for testability and separation.
+- **Tags stored as JSON.** Tags are serialized as a JSON string array in a single column rather than a normalized join table. This keeps the schema simple and is sufficient for filtering via `LIKE`, but wouldn't scale well for tag-based aggregation or indexing.
+- **JWT key via environment variable.** The signing key is injected through environment variables (or `appsettings.Development.json` for local dev) rather than committed to `appsettings.json`. In production, this should come from a secrets manager.
+- **SQLite for simplicity.** SQLite keeps the setup zero-dependency (no external database server). The EF Core abstraction means swapping to PostgreSQL or SQL Server is a config change, not a rewrite.
+- **No refresh tokens.** Tokens expire after 60 minutes with no refresh flow. For a production app, a refresh token mechanism would improve UX without compromising security.
+- **Status as strings, not enums.** Status values are validated via a shared constants class rather than a database enum. This keeps the migration story simple and avoids EF Core enum mapping quirks with SQLite.
+- **No real-time updates.** Task lists are refreshed via React Query's invalidation on mutation. For a collaborative app, SignalR or WebSockets would be needed.
+
+## What I'd Build Next
+
+- **Refresh token flow** — silent token renewal to avoid forcing re-login every hour.
+- **Frontend tests** — Vitest + React Testing Library for key flows (login, task CRUD, error states).
+- **Rate limiting** — protect auth endpoints from brute-force attempts.
+- **Task priorities** — a priority field (low/medium/high) with sorting support.
+- **Bulk operations** — multi-select and batch status updates or deletes.
+- **Optimistic updates** — update the UI immediately on mutation, roll back on failure.
+- **CI/CD pipeline** — GitHub Actions to lint, test, build, and push Docker images on every PR.

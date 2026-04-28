@@ -33,6 +33,11 @@ export default function TaskItem({ task, onEdit, onDelete, deleteError }: TaskIt
           </div>
 
           <div className="d-flex align-items-center gap-2 mt-1 small text-muted flex-wrap">
+            {task.description && (
+              <span className="text-truncate" style={{ maxWidth: 400 }} title={task.description}>
+                {task.description}
+              </span>
+            )}
             {task.dueDate && <span>Due: {task.dueDate}</span>}
             {task.tags.length > 0 && task.tags.map((tag) => (
               <span key={tag} className="badge bg-light text-dark border">{tag}</span>

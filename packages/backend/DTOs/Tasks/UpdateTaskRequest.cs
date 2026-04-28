@@ -12,7 +12,7 @@ public class UpdateTaskRequest
     public string? Description { get; set; }
 
     [Required]
-    [RegularExpression("^(Pending|In Progress|Completed)$", ErrorMessage = "Invalid status value. Valid values: Pending, In Progress, Completed")]
+    [RegularExpression("^(Pending|In Progress|Completed)$", ErrorMessage = "Invalid status. Valid values: Pending, In Progress, Completed")]
     public string Status { get; set; } = string.Empty;
 
     public DateOnly? DueDate { get; set; }

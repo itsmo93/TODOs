@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using TodosApi.Constants;
 using TodosApi.Data;
 using TodosApi.DTOs.Tasks;
 using TodosApi.Models;
@@ -23,7 +24,7 @@ public class TaskService : ITaskService
         {
             Title = request.Title,
             Description = request.Description,
-            Status = "Pending",
+            Status = TaskStatuses.Pending,
             DueDate = request.DueDate,
             Tags = request.Tags != null ? JsonSerializer.Serialize(request.Tags) : null,
             UserId = userId,
@@ -53,7 +54,7 @@ public class TaskService : ITaskService
         if (task == null)
             return null;
 
-        var validStatuses = new[] { "Pending", "In Progress", "Completed" };
+        var validStatuses = TaskStatuses.All;
         if (!validStatuses.Contains(request.Status))
             throw new ArgumentException("Invalid status value. Valid values: Pending, In Progress, Completed");
 
