@@ -1,0 +1,19 @@
+{
+  "name": "@todos/sdk",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "generate": "bash ../backend/export-openapi.sh && cp ../backend/openapi.json ./openapi.json && openapi-typescript openapi.json -o src/generated/schema.ts",
+    "build": "npm run generate && tsc"
+  },
+  "dependencies": {
+    "axios": "^1.15.2"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.8.0",
+    "typescript": "~5.7.0"
+  }
+}
