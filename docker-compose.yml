@@ -10,6 +10,7 @@ services:
       - ASPNETCORE_URLS=http://+:5079
       - ASPNETCORE_ENVIRONMENT=Development
       - ConnectionStrings__DefaultConnection=Data Source=/app/data/todos.db
+      # Dev-only signing key — in production, inject via a secrets manager
       - Jwt__Key=SuperSecretKeyForDevelopmentThatIsLongEnoughForHS256Algorithm!
     volumes:
       - backend-data:/app/data

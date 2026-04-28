@@ -54,10 +54,6 @@ public class TaskService : ITaskService
         if (task == null)
             return null;
 
-        var validStatuses = TaskStatuses.All;
-        if (!validStatuses.Contains(request.Status))
-            throw new ArgumentException("Invalid status value. Valid values: Pending, In Progress, Completed");
-
         task.Title = request.Title;
         task.Description = request.Description;
         task.Status = request.Status;

@@ -62,13 +62,13 @@ test: {
 }
 ```
 
-## Test Coverage (58 tests)
+## Test Coverage (70 tests)
 
-### Auth (16 tests)
+### Auth (17 tests)
 - Register: success (201 + token), token usable for auth, duplicate email (409), invalid email, short password, missing/empty fields
 - Login: success (200 + token), token usable for auth, wrong password (401), non-existent user, missing/empty fields
 
-### Tasks (42 tests)
+### Tasks (53 tests)
 - Auth required: all endpoints return 401 without token, invalid token
 - Create: minimal fields, all fields, timestamps, validation errors (missing/empty title, empty body)
 - Get by ID: own task, not found (404), other user's task (404)

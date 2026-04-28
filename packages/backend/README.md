@@ -44,7 +44,7 @@ packages/backend/
 ├── TodosApi.csproj                # Project file (.NET 8)
 ├── Directory.Build.props          # Analyzers and code quality settings
 ├── .editorconfig                  # C# code style and naming rules
-├── Dockerfile                     # Multi-stage: dev → openapi-export → build → runtime
+├── Dockerfile                     # Multi-stage: dev → test → openapi-export → build → runtime
 ├── appsettings.json               # Default config (DB, JWT issuer/audience, logging)
 ├── appsettings.Development.json   # Dev-specific settings (JWT signing key, log levels)
 ├── global.json                    # Pins .NET SDK version (8.0.420, latestPatch rollforward)
@@ -221,13 +221,14 @@ Analyzers run automatically on every `dotnet build`. Configuration lives in two 
 
 ## Docker
 
-The Dockerfile has four stages:
+The Dockerfile has five stages:
 
 | Stage            | Base Image                          | Purpose                                          |
 |------------------|-------------------------------------|--------------------------------------------------|
 | `dev`            | `mcr.microsoft.com/dotnet/sdk:8.0`  | Development with hot reload (`dotnet watch run`)  |
+| `test`           | (extends `dev`)                     | Runs unit tests with code coverage (Coverlet, 60% line threshold) |
 | `openapi-export` | (extends `dev`)                     | Builds the project and exports `openapi.json` via `dotnet swagger tofile` |
-| `build`          | (extends `dev`)                     | `dotnet publish -c Release`                       |
+| `build`          | (extends `dev`)                     | `dotnet publish -c Release` (depends on `test` stage passing) |
 | `runtime`        | `mcr.microsoft.com/dotnet/aspnet:8.0`| Production — runtime only, no SDK; includes `curl` for healthchecks |
 
 The monorepo also builds a shared SDK image (`todos-monorepo/sdk`) used by the frontend and integration test containers. The SDK must be built before running `docker compose`.

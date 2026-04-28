@@ -15,7 +15,9 @@ packages/frontend/
 │   │   │   ├── LoginForm.tsx      # Login form with client + server validation
 │   │   │   ├── RegisterForm.tsx   # Registration form with field-level errors
 │   │   │   └── __tests__/
-│   │   │       └── LoginForm.test.tsx
+│   │   │       ├── AuthGuard.test.tsx
+│   │   │       ├── LoginForm.test.tsx
+│   │   │       └── RegisterForm.test.tsx
 │   │   └── tasks/
 │   │       ├── TaskList.tsx       # Renders task list with loading/error/empty states
 │   │       ├── TaskItem.tsx       # Single task row with edit/delete + confirmation
@@ -23,6 +25,10 @@ packages/frontend/
 │   │       ├── TaskFilters.tsx    # Search, status, date range, tag, sort controls
 │   │       ├── Pagination.tsx     # Previous/next page navigation
 │   │       └── __tests__/
+│   │           ├── Pagination.test.tsx
+│   │           ├── TaskFilters.test.tsx
+│   │           ├── TaskForm.test.tsx
+│   │           ├── TaskItem.test.tsx
 │   │           └── TaskList.test.tsx
 │   ├── context/
 │   │   ├── AuthContextDef.ts     # AuthContext creation + AuthContextType interface
@@ -150,8 +156,16 @@ Unit tests use Vitest with React Testing Library and jsdom:
 - `localStorage` mock provided in the test setup file
 
 Existing test files:
+- `src/components/auth/__tests__/AuthGuard.test.tsx`
 - `src/components/auth/__tests__/LoginForm.test.tsx`
+- `src/components/auth/__tests__/RegisterForm.test.tsx`
+- `src/components/tasks/__tests__/Pagination.test.tsx`
+- `src/components/tasks/__tests__/TaskFilters.test.tsx`
+- `src/components/tasks/__tests__/TaskForm.test.tsx`
+- `src/components/tasks/__tests__/TaskItem.test.tsx`
 - `src/components/tasks/__tests__/TaskList.test.tsx`
+
+Coverage is enforced via V8 with thresholds (60% statements/branches/lines, 55% functions) configured in `vite.config.ts`. The `build` script runs tests with `--coverage`, so builds fail if coverage drops below the thresholds.
 
 ## Linting
 
@@ -188,9 +202,10 @@ From the frontend package:
 | Script          | Command                                    | Description                          |
 |-----------------|--------------------------------------------|--------------------------------------|
 | `npm run dev`   | `vite`                                     | Dev server with HMR                  |
-| `npm run build` | `eslint . && tsc -b && vitest --run && vite build` | Lint + type check + test + bundle |
+| `npm run build` | `eslint . && tsc -b && vitest --run --coverage && vite build` | Lint + type check + test with coverage + bundle |
 | `npm run lint`  | `eslint .`                                 | Run ESLint only                      |
 | `npm run test`  | `vitest --run`                             | Run unit tests (single run)          |
+| `npm run test:coverage` | `vitest --run --coverage`            | Run unit tests with V8 coverage      |
 | `npm run preview` | `vite preview`                           | Preview production build             |
 
 From the monorepo root:
@@ -232,11 +247,13 @@ In Docker dev mode, this is set to `http://backend:5079` via `docker-compose.dev
 | `vite`                               | ^8.0.10  | Build tool and dev server            |
 | `@vitejs/plugin-react`               | ^6.0.1   | React Fast Refresh for Vite          |
 | `vitest`                             | ^4.1.5   | Test runner                          |
+| `@vitest/coverage-v8`                | ^4.1.5   | V8 code coverage provider            |
 | `jsdom`                              | ^29.1.0  | DOM environment for tests            |
 | `@testing-library/react`             | ^16.3.2  | React component testing utilities    |
 | `@testing-library/jest-dom`          | ^6.9.1   | Custom DOM matchers for tests        |
 | `@testing-library/user-event`        | ^14.6.1  | User interaction simulation          |
 | `eslint`                             | ^10.2.1  | Linting                              |
+| `@eslint/js`                         | ^10.0.1  | ESLint recommended rules             |
 | `typescript-eslint`                  | ^8.58.2  | TypeScript ESLint rules              |
 | `eslint-plugin-react-hooks`          | ^7.1.1   | React Hooks linting                  |
 | `eslint-plugin-react-refresh`        | ^0.5.2   | Fast Refresh compatibility checks    |
