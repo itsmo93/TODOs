@@ -3,7 +3,7 @@
 A full-stack task management application with JWT authentication, task CRUD, filtering, sorting, search, pagination, tags, and due dates. Everything runs in Docker — no local SDKs required.
 
 ## Tech Stack
-
+asd
 | Layer    | Technology                                       |
 |----------|--------------------------------------------------|
 | Backend  | .NET 8 Web API, Entity Framework Core, SQLite    |
